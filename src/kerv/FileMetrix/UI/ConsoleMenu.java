@@ -21,11 +21,12 @@ public class ConsoleMenu {
             System.out.println("================================");
             System.out.println("\t\tFILE SIZE ANALYZER");
             System.out.println("================================");
-            System.out.println("1. Analyze one file");
+            System.out.println("1. 1. Calculate Single File Size ");
             System.out.println("2. Analyze multiple files");
-            System.out.println("3. Add files to analysis");
-            System.out.println("4. View analysis results");
-            System.out.println("5. Exit");
+            System.out.println("3. Calculate a Folder Size");
+            System.out.println("4. Search for Files (future feature)");
+            System.out.println("5. View analysis results");
+            System.out.println("6. Exit");
             System.out.print("Choose an option: ");
 
             running = readUserActions();
