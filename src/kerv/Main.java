@@ -1,3 +1,4 @@
+import FileMetrix.IO.FolderContentReader;
 import FileMetrix.UI.ConsoleMenu;
 
 /**
@@ -5,7 +6,9 @@ import FileMetrix.UI.ConsoleMenu;
  */
 public class Main {
     void main() {
-        ConsoleMenu runner = new ConsoleMenu();
-        runner.banner();
+        /*ConsoleMenu runner = new ConsoleMenu();
+        runner.banner();*/
+
+        FolderContentReader folderContentReader = new FolderContentReader("data/fileTest");
     }
 }
