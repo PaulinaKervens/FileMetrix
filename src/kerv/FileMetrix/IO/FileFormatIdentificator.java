@@ -27,9 +27,6 @@ public class FileFormatIdentificator {
     /** Format category of the detected file */
     private final FormatCategory formatCategory;
 
-    /** Maps canonical format names to their expected signatures */
-    private static final Map<String, byte[]> formatSignatures = initializeFormatSignatures();
-
     public enum FormatCategory { IMAGE, VIDEO, AUDIO, DOCUMENT, ARCHIVE, EXECUTABLE, UNKNOWN }
 
 
@@ -47,6 +44,9 @@ public class FileFormatIdentificator {
     private static final byte[] WAV_SIGNATURE = { 0x52, 0x49, 0x46, 0x46 };
     private static final byte[] EXE_SIGNATURE = { 0x4D, 0x5A };
 
+    /** Maps canonical format names to their expected signatures */
+    private static final Map<String, byte[]> formatSignatures = initializeFormatSignatures();
+
 
     /**
      * Creates a format matcher using a file extension and its leading bytes.
@@ -56,7 +56,7 @@ public class FileFormatIdentificator {
      */
     public FileFormatIdentificator(String extension, byte[] signatures) {
         // Check for a valid extension argument
-        if (extension == null || extension.isBlank())
+        if (extension == null)
             throw new IllegalArgumentException("Extension must not be null or blank.");
         // Check for a valid signatures array argument
         if (signatures == null || signatures.length == 0)

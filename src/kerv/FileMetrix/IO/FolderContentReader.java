@@ -63,7 +63,7 @@ public class FolderContentReader {
      * identifies files and subdirectories, then sends all individual files to
      * FileContentReader to collects the resulting metadata.
      */
-    private List<FileMetaData> extractFiles() throws IOException {
+    public List<FileMetaData> extractFiles() throws IOException {
         // Check if the path is valid
         validatePath();
 
