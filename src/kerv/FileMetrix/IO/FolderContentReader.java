@@ -3,8 +3,6 @@ package FileMetrix.IO;
 
 import FileMetrix.Model.FileMetaData;
 
-import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
@@ -20,9 +18,10 @@ import java.util.stream.Stream;
  */
 public class FolderContentReader {
 
-    /** Attribute to store the folder path */
+    /**
+     * Attribute to store the folder path
+     */
     private final Path rootPath;
-    private final FileMetaData metaData
 
     /**
      * Parameterized constructor with the folder path as argument.
@@ -39,18 +38,20 @@ public class FolderContentReader {
     /**
      * Validates that the path exists and represents a directory.
      *
-     * @throws IOException if the path cannot be accessed.
-     * @throws NoSuchFileException if the path does not exist.
+     * @throws IOException           if the path cannot be accessed.
+     * @throws NoSuchFileException   if the path does not exist.
      * @throws NotDirectoryException if the path is not a directory.
      */
     private void validatePath() throws IOException {
         // Convert the Path attribute to string for better manipulation
         String pathString = rootPath.toString();
 
+        // Check if the filepath exist
         if (!Files.exists(rootPath)) {
             throw new NoSuchFileException(pathString);
         }
 
+        // Check if the filepath is a directory
         if (!Files.isDirectory(rootPath)) {
             throw new NotDirectoryException(pathString);
         }
@@ -62,66 +63,40 @@ public class FolderContentReader {
      * identifies files and subdirectories, then sends all individual files to
      * FileContentReader to collects the resulting metadata.
      */
-    private void extractFiles() throws IOException {
-            // Check if the path is valid
-            validatePath();
+    private List<FileMetaData> extractFiles() throws IOException {
+        // Check if the path is valid
+        validatePath();
 
-            Deque<Path> pathsStack = new ArrayDeque<>();
-            pathsStack.push(rootPath);
+        Deque<Path> pathsStack = new ArrayDeque<>();
+        pathsStack.push(rootPath);
 
-            ArrayList<FileMetaData> fileMetaData = null;
+        // Store the metadata collected from regular files
+        List<FileMetaData> fileMetaData = new ArrayList<>();
 
-            // Start the traversal in the path
-            while (!pathsStack.isEmpty()) {
-                // pop the first path
-                Path current = pathsStack.pop();
+        // Start the traversal
+        while (!pathsStack.isEmpty()) {
+            // Pop the next path
+            Path current = pathsStack.pop();
 
-                // check if the current path is a isSymbolicLink
-                if (Files.isSymbolicLink(current)) {
-                    continue;   // Skip that path
-                }
-
-                // Check if it's a RegularFile
-                if (Files.isRegularFile(current)) {
-                    // Wrap it to catch the exception
-                    try {
-                        // add the metadata collected in the list
-                        fileMetaData.add(new FileContentReader(current).retrieveMetadata());
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    }
-                }
-                else if (Files.isDirectory(current)) {
-                    try(Stream<Path> entries = Files.list(current)) {
-                        // process each entry
-                        entries.forEach(
-                                entry -> {
-                                    pathsStack.push(entry);
-                                }
-                        );
-                    } catch (IOException ioException) {
-                        ioException.fillInStackTrace();
-                        ioException.getMessage();
-                    }
-                }
+            // Skip symbolic links
+            if (Files.isSymbolicLink(current)) {
+                continue;
             }
 
+            // Check if it's a regular file
+            if (Files.isRegularFile(current)) {
+                fileMetaData.add(new FileContentReader(current).retrieveMetadata());
+            }
+            // Check if it's a directory
+            else if (Files.isDirectory(current)) {
+                // List and process the directory's immediate entries
+                try (Stream<Path> entries = Files.list(current)) {
+                    entries.forEach(pathsStack::push);
+                }
+            }
         }
 
+        return fileMetaData;
+    }
+
 }
-
-
-
-
-/**
- For extractFiles(), I would follow this flow:
- 1. Call validatePath() before starting.
- 2. Put rootPath onto a stack.
-
- 3. Pop the next path from the stack.
-    pop(Files.list(0)
-
- 4. If Files.isDirectory() returns true, read its immediate children and push them onto the stack.
- 5. Otherwise, check Files.isRegularFile(). If it returns true, pass that path to FileContentReader and collect its metadata.
- 6. Repeat until the stack is empty.
- */
